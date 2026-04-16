@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Health AI — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4f8;
+  --surface:#ffffff;
+  --surface2:#f7fafc;
+  --primary:#1a56db;
+  --primary-dark:#1240ab;
+  --primary-light:#e8f0fe;
+  --accent:#0ea5e9;
+  --success:#10b981;
+  --warning:#f59e0b;
+  --danger:#ef4444;
+  --text:#0f172a;
+  --text2:#475569;
+  --text3:#94a3b8;
+  --border:#e2e8f0;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+  --shadow-lg:0 10px 15px rgba(0,0,0,.1),0 4px 6px rgba(0,0,0,.05);
+  --radius:10px;
+  --radius-lg:14px;
+  --sidebar:240px;
+  --font:'DM Sans',sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+button{cursor:pointer;font-family:var(--font)}
+input,select,textarea{font-family:var(--font)}
+
+/* ── AUTH ── */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0f2557 0%,#1a56db 50%,#0ea5e9 100%);position:relative;overflow:hidden}
+#auth-screen::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.auth-card{background:var(--surface);border-radius:20px;padding:48px;width:420px;box-shadow:0 25px 50px rgba(0,0,0,.25);position:relative;z-index:1}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.auth-logo-icon{width:44px;height:44px;background:var(--primary);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.auth-logo-icon svg{width:24px;height:24px;fill:white}
+.auth-logo-text{font-size:20px;font-weight:600;color:var(--text)}
+.auth-logo-sub{font-size:13px;color:var(--text3)}
+.auth-title{font-size:26px;font-weight:600;color:var(--text);margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--text2);margin-bottom:28px}
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px}
+.form-input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;color:var(--text);background:var(--surface2);transition:.2s}
+.form-input:focus{outline:none;border-color:var(--primary);background:white;box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.auth-btn{width:100%;padding:13px;background:var(--primary);color:white;border:none;border-radius:var(--radius);font-size:15px;font-weight:500;letter-spacing:.2px;transition:.2s;margin-top:8px}
+.auth-btn:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,86,219,.35)}
+.auth-hint{font-size:12px;color:var(--text3);margin-top:16px;text-align:center}
+.auth-hint span{color:var(--primary);font-weight:500}
+.auth-error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:16px;display:none}
+
+/* ── APP SHELL ── */
+#app{display:none;min-height:100vh;flex-direction:row}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar);background:var(--text);flex-shrink:0;display:flex;flex-direction:column;padding:0;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:.3s}
+.sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-brand-inner{display:flex;align-items:center;gap:10px}
+.sidebar-icon{width:36px;height:36px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-icon svg{width:18px;height:18px;fill:white}
+.sidebar-brand-text{color:white;font-size:15px;font-weight:600;line-height:1.2}
+.sidebar-brand-sub{color:rgba(255,255,255,.4);font-size:11px}
+.sidebar-nav{flex:1;padding:16px 10px;overflow-y:auto}
+.nav-section-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:8px 12px 6px;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);color:rgba(255,255,255,.6);cursor:pointer;transition:.15s;margin-bottom:2px;font-size:13.5px;font-weight:400;border:none;background:none;width:100%;text-align:left}
+.nav-item svg{width:17px;height:17px;fill:rgba(255,255,255,.5);flex-shrink:0;transition:.15s}
+.nav-item:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.9)}
+.nav-item:hover svg{fill:rgba(255,255,255,.8)}
+.nav-item.active{background:rgba(26,86,219,.4);color:white;font-weight:500}
+.nav-item.active svg{fill:white}
+.sidebar-footer{padding:14px 10px;border-top:1px solid rgba(255,255,255,.08)}
+.nav-item.logout{color:rgba(239,68,68,.7)}
+.nav-item.logout svg{fill:rgba(239,68,68,.7)}
+.nav-item.logout:hover{background:rgba(239,68,68,.15);color:#f87171}
+.nav-item.logout:hover svg{fill:#f87171}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-title{font-size:16px;font-weight:600;color:var(--text)}
+.topbar-date{font-size:12.5px;color:var(--text3)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-badge{display:flex;align-items:center;gap:7px;padding:7px 13px;background:var(--primary-light);border-radius:8px;font-size:13px;color:var(--primary);font-weight:500}
+.topbar-badge svg{width:14px;height:14px;fill:var(--primary)}
+.topbar-user{display:flex;align-items:center;gap:9px}
+.topbar-avatar{width:34px;height:34px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:600}
+.topbar-name{font-size:13.5px;font-weight:500;color:var(--text)}
+.topbar-btn{padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px;transition:.15s}
+.topbar-btn svg{width:14px;height:14px;fill:var(--text3)}
+.topbar-btn:hover{background:var(--bg);border-color:var(--text3)}
+
+/* ── CONTENT AREA ── */
+.content{padding:24px 28px;flex:1}
+.page{display:none}
+.page.active{display:block}
+
+/* ── DASHBOARD GRID ── */
+.dash-grid{display:grid;grid-template-columns:290px 1fr 320px;gap:20px;align-items:start}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13.5px;font-weight:600;color:var(--text)}
+.card-body{padding:18px 20px}
+.card-badge{font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px}
+.badge-success{background:#d1fae5;color:#065f46}
+.badge-warning{background:#fef3c7;color:#92400e}
+.badge-danger{background:#fee2e2;color:#991b1b}
+.badge-info{background:#dbeafe;color:#1e40af}
+.badge-neutral{background:#f1f5f9;color:#475569}
+
+/* ── PATIENT PROFILE ── */
+.profile-avatar{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:600;margin:0 auto 12px}
+.profile-name{text-align:center;font-size:17px;font-weight:600;color:var(--text);margin-bottom:3px}
+.profile-sub{text-align:center;font-size:12px;color:var(--text3);margin-bottom:16px}
+.profile-tags{display:flex;justify-content:center;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.profile-tag{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+.profile-divider{height:1px;background:var(--border);margin:12px 0}
+.profile-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bg)}
+.profile-row:last-child{border-bottom:none}
+.profile-key{font-size:12px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.profile-key svg{width:12px;height:12px;fill:var(--text3)}
+.profile-val{font-size:13px;color:var(--text);font-weight:500}
+
+/* ── VITAL CARDS ── */
+.vitals-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.vital-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden}
+.vital-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.vital-card.normal::before{background:var(--success)}
+.vital-card.warning::before{background:var(--warning)}
+.vital-card.critical::before{background:var(--danger);animation:pulse-border 1.5s ease-in-out infinite}
+@keyframes pulse-border{0%,100%{opacity:1}50%{opacity:.4}}
+.vital-label{font-size:11.5px;color:var(--text3);margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.vital-label svg{width:12px;height:12px}
+.vital-val{font-size:26px;font-weight:600;line-height:1;color:var(--text);margin-bottom:4px}
+.vital-unit{font-size:11px;color:var(--text3);font-weight:400}
+.vital-status{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:4px}
+.vital-status.normal{color:var(--success)}
+.vital-status.warning{color:var(--warning)}
+.vital-status.critical{color:var(--danger)}
+.vital-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.vital-dot.normal{background:var(--success)}
+.vital-dot.warning{background:var(--warning)}
+.vital-dot.critical{background:var(--danger);animation:pulse-dot 1s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+
+/* ── ECG ── */
+.ecg-container{height:80px;position:relative;overflow:hidden;background:#f8fffe;border-radius:var(--radius);border:1px solid #d1fae5;margin-bottom:16px}
+.ecg-canvas{width:100%;height:100%}
+.ecg-label{font-size:10.5px;color:var(--success);font-weight:600;padding:6px 10px 0;display:flex;align-items:center;gap:5px}
+.ecg-label-dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse-dot 1s ease-in-out infinite}
+
+/* ── CHART SECTION ── */
+.chart-tabs{display:flex;gap:4px;margin-bottom:14px;background:var(--bg);border-radius:8px;padding:3px}
+.chart-tab{padding:6px 14px;border-radius:6px;font-size:12.5px;font-weight:500;color:var(--text3);cursor:pointer;border:none;background:none;transition:.15s}
+.chart-tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.chart-wrap{height:160px;position:relative}
+
+/* ── AI DIAGNOSIS PANEL ── */
+.disease-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.disease-name{font-size:20px;font-weight:700;color:var(--text)}
+.disease-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.confidence-bar-outer{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:3px}
+.confidence-bar-inner{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .8s ease}
+.confidence-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:14px}
+.severity-row{display:flex;gap:6px;margin-bottom:16px}
+.severity-pill{flex:1;padding:8px 4px;border-radius:8px;text-align:center;font-size:11px;font-weight:600;border:2px solid transparent;cursor:default;transition:.2s;text-transform:uppercase;letter-spacing:.05em}
+.severity-pill.mild{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+.severity-pill.moderate{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.severity-pill.severe{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.severity-pill.emergency{background:#7f1d1d;color:white;animation:pulse-border 1s ease-in-out infinite;border-color:#ef4444}
+.severity-pill.inactive{background:var(--bg);color:var(--text3);font-weight:400;border-color:transparent}
+.reasoning-list{list-style:none;margin-bottom:14px}
+.reasoning-item{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12.5px;color:var(--text2);border-bottom:1px solid var(--bg)}
+.reasoning-item:last-child{border-bottom:none}
+.reasoning-dot{width:6px;height:6px;border-radius:50%;background:var(--primary);flex-shrink:0}
+.meds-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.med-item{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border-radius:var(--radius);padding:10px 13px;border:1px solid var(--border)}
+.med-name{font-size:13px;font-weight:500;color:var(--text)}
+.med-purpose{font-size:11px;color:var(--text3)}
+.med-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.med-tag.otc{background:#d1fae5;color:#065f46}
+.med-tag.rx{background:#dbeafe;color:#1e40af}
+.care-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.care-item{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text2);padding:5px 0}
+.care-icon{width:22px;height:22px;border-radius:6px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.care-icon svg{width:12px;height:12px;fill:var(--primary)}
+.emergency-box{background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius);padding:14px;display:flex;gap:10px;align-items:flex-start}
+.emergency-icon{width:28px;height:28px;border-radius:8px;background:#ef4444;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.emergency-icon svg{width:15px;height:15px;fill:white}
+.emergency-title{font-size:13px;font-weight:600;color:#dc2626;margin-bottom:3px}
+.emergency-msg{font-size:12px;color:#b91c1c;line-height:1.5}
+.alt-diseases{display:flex;flex-direction:column;gap:8px}
+.alt-item{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border)}
+.alt-rank{width:20px;height:20px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--text3);flex-shrink:0}
+.alt-name{flex:1;font-size:12.5px;font-weight:500;color:var(--text)}
+.alt-bar-outer{width:80px;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.alt-bar-inner{height:100%;background:var(--accent);border-radius:3px}
+.alt-pct{font-size:11px;color:var(--text3);min-width:28px;text-align:right}
+
+/* ── DEVICE PANEL ── */
+.device-status{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--radius);margin-bottom:14px}
+.device-dot{width:8px;height:8px;border-radius:50%;background:var(--success);animation:pulse-dot 1.5s ease-in-out infinite;flex-shrink:0}
+.device-status-text{font-size:13px;font-weight:500;color:#065f46}
+.device-status-sub{font-size:11px;color:#16a34a;margin-left:auto}
+.synced-vitals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.synced-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center}
+.synced-val{font-size:18px;font-weight:600;color:var(--text);line-height:1}
+.synced-label{font-size:10.5px;color:var(--text3);margin-top:3px}
+.checkup-btn{width:100%;padding:12px;background:var(--primary);color:white;border:none;border-radius:var(--radius);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;letter-spacing:.2px}
+.checkup-btn svg{width:16px;height:16px;fill:white}
+.checkup-btn:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,86,219,.3)}
+.checkup-btn:disabled{background:var(--text3);transform:none;box-shadow:none;cursor:not-allowed}
+
+/* ══════════════════════════════════════════════
+   AI DIAGNOSIS INPUT SECTION — NEW FEATURE
+══════════════════════════════════════════════ */
+.diagnose-page-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+
+/* Input panel */
+.input-panel{}
+.input-section-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.input-section-title svg{width:15px;height:15px;fill:var(--primary)}
+
+.vitals-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.vital-input-group{display:flex;flex-direction:column;gap:4px}
+.vital-input-label{font-size:11.5px;font-weight:500;color:var(--text2);display:flex;align-items:center;gap:5px}
+.vital-input-label svg{width:12px;height:12px}
+.vital-input-field{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;color:var(--text);background:var(--surface2);transition:.2s;width:100%}
+.vital-input-field:focus{outline:none;border-color:var(--primary);background:white;box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.vital-input-hint{font-size:10.5px;color:var(--text3)}
+
+/* Symptom selector */
+.symptom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:16px}
+.sym-chip{padding:7px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:11.5px;font-weight:500;color:var(--text2);background:var(--surface2);cursor:pointer;transition:.15s;text-align:center;user-select:none}
+.sym-chip:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.sym-chip.selected{border-color:var(--primary);color:var(--primary);background:var(--primary-light);font-weight:600}
+
+/* Additional info */
+.info-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.info-group{display:flex;flex-direction:column;gap:4px}
+.info-label{font-size:11.5px;font-weight:500;color:var(--text2)}
+.info-select{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);background:var(--surface2);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2394a3b8' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px;transition:.2s}
+.info-select:focus{outline:none;border-color:var(--primary);background-color:white;box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.chief-complaint{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);background:var(--surface2);resize:none;transition:.2s;line-height:1.5;margin-bottom:16px}
+.chief-complaint:focus{outline:none;border-color:var(--primary);background:white;box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+
+.diagnose-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--primary),#0ea5e9);color:white;border:none;border-radius:var(--radius);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s;letter-spacing:.3px;position:relative;overflow:hidden}
+.diagnose-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,86,219,.4)}
+.diagnose-btn:disabled{background:var(--text3);transform:none;box-shadow:none;cursor:not-allowed}
+.diagnose-btn svg{width:18px;height:18px;fill:white}
+
+/* Results panel */
+.result-panel{}
+.result-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;background:var(--surface2);border:2px dashed var(--border);border-radius:var(--radius-lg)}
+.result-placeholder svg{width:48px;height:48px;fill:var(--text3);margin-bottom:14px;opacity:.5}
+.result-placeholder-title{font-size:15px;font-weight:600;color:var(--text3);margin-bottom:6px}
+.result-placeholder-sub{font-size:13px;color:var(--text3);max-width:260px;line-height:1.6}
+.result-content{display:none}
+
+/* Score bar for disease comparison */
+.disease-score-bar{margin-bottom:20px}
+.dsb-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.dsb-name{font-size:22px;font-weight:700;color:var(--text)}
+.dsb-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.dsb-conf-badge{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.dsb-conf-pct{font-size:24px;font-weight:700;color:var(--primary);line-height:1}
+.dsb-conf-label{font-size:10.5px;color:var(--text3)}
+
+.conf-bar-track{height:10px;background:var(--border);border-radius:5px;overflow:hidden;margin-bottom:4px}
+.conf-bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width 1s cubic-bezier(.34,1.56,.64,1)}
+
+/* Reasoning tags */
+.reasoning-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.rtag{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;font-size:11.5px;font-weight:500}
+.rtag-vital{background:#dbeafe;color:#1e40af}
+.rtag-symptom{background:#ede9fe;color:#5b21b6}
+.rtag-pattern{background:#fef3c7;color:#92400e}
+
+/* Score table for top 3 */
+.score-table{width:100%;border-collapse:collapse;margin-bottom:14px}
+.score-table th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+.score-table td{padding:9px 10px;border-bottom:1px solid var(--bg);font-size:12.5px}
+.score-table tr:last-child td{border-bottom:none}
+.score-rank{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white}
+.rank-1{background:var(--primary)}
+.rank-2{background:var(--accent)}
+.rank-3{background:var(--text3)}
+.score-bar-mini{height:4px;border-radius:2px;background:var(--accent);margin-top:3px;transition:width .8s ease}
+
+/* AI thinking animation */
+.ai-thinking{display:none;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;text-align:center}
+.ai-thinking-dots{display:flex;gap:6px;margin-bottom:16px}
+.ai-dot{width:10px;height:10px;border-radius:50%;background:var(--primary);animation:ai-pulse 1.2s ease-in-out infinite}
+.ai-dot:nth-child(2){animation-delay:.2s;background:var(--accent)}
+.ai-dot:nth-child(3){animation-delay:.4s;background:var(--success)}
+@keyframes ai-pulse{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.1);opacity:1}}
+.ai-thinking-text{font-size:14px;font-weight:500;color:var(--text2);margin-bottom:6px}
+.ai-thinking-sub{font-size:12px;color:var(--text3)}
+
+/* Confidence meter */
+.confidence-meter{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cm-arc{position:relative;width:70px;height:70px}
+.cm-arc svg{width:70px;height:70px;transform:rotate(-90deg)}
+.cm-arc-bg{fill:none;stroke:var(--border);stroke-width:6}
+.cm-arc-fill{fill:none;stroke:var(--primary);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.cm-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text)}
+.cm-info{flex:1}
+.cm-label{font-size:11px;color:var(--text3);margin-bottom:2px}
+.cm-value{font-size:16px;font-weight:600;color:var(--text)}
+
+/* ── ANALYTICS PAGE ── */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.analytics-wide{grid-column:1/-1}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);padding:18px 20px}
+.stat-label{font-size:12px;color:var(--text3);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.stat-label svg{width:13px;height:13px}
+.stat-val{font-size:28px;font-weight:700;color:var(--text);line-height:1}
+.stat-change{font-size:12px;margin-top:6px}
+.stat-up{color:var(--success)}
+.stat-down{color:var(--danger)}
+
+/* ── PATIENT MANAGEMENT ── */
+.patient-table-wrap{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);overflow:hidden}
+.table-toolbar{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.table-search{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;color:var(--text);background:var(--surface2);width:240px}
+.table-search:focus{outline:none;border-color:var(--primary)}
+.table-btn{padding:8px 16px;background:var(--primary);color:white;border:none;border-radius:var(--radius);font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;transition:.15s}
+.table-btn svg{width:13px;height:13px;fill:white}
+.table-btn:hover{background:var(--primary-dark)}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 16px;text-align:left;font-size:11.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;background:var(--surface2);border-bottom:1px solid var(--border)}
+td{padding:12px 16px;font-size:13.5px;color:var(--text);border-bottom:1px solid var(--bg)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+.td-avatar{display:flex;align-items:center;gap:10px}
+.td-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:600;flex-shrink:0}
+
+/* ── PROFILE PAGE ── */
+.profile-page-grid{display:grid;grid-template-columns:300px 1fr;gap:20px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group-inner{margin-bottom:14px}
+.form-label-sm{font-size:12.5px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block}
+.form-input-sm{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;color:var(--text);background:var(--surface2)}
+.form-input-sm:focus{outline:none;border-color:var(--primary);background:white}
+.save-btn{padding:10px 24px;background:var(--primary);color:white;border:none;border-radius:var(--radius);font-size:13.5px;font-weight:500;transition:.15s}
+.save-btn:hover{background:var(--primary-dark)}
+
+/* ── DOCTORS ── */
+.doctors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.doctor-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;text-align:center}
+.doctor-av{width:60px;height:60px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:white}
+.doctor-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px}
+.doctor-spec{font-size:12.5px;color:var(--primary);margin-bottom:10px;font-weight:500}
+.doctor-stats{display:flex;justify-content:center;gap:20px;margin-bottom:14px}
+.doctor-stat-val{font-size:18px;font-weight:700;color:var(--text);line-height:1;text-align:center}
+.doctor-stat-label{font-size:10.5px;color:var(--text3)}
+.doctor-btn{width:100%;padding:9px;border:1.5px solid var(--primary);color:var(--primary);background:none;border-radius:var(--radius);font-size:13px;font-weight:500;transition:.15s}
+.doctor-btn:hover{background:var(--primary);color:white}
+
+/* ── FOOTER ── */
+.footer{padding:14px 28px;text-align:center;font-size:11px;color:var(--text3);border-top:1px solid var(--border);background:var(--surface);margin-top:auto}
+
+/* ── SPINNER ── */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── SECTION TITLES ── */
+.section-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.section-title svg{width:14px;height:14px;fill:var(--primary)}
+.section-divider{height:1px;background:var(--border);margin:14px 0}
+.page-header{margin-bottom:22px}
+.page-heading{font-size:21px;font-weight:700;color:var(--text);margin-bottom:4px}
+.page-subheading{font-size:13.5px;color:var(--text3)}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:28px;right:28px;background:var(--text);color:white;padding:12px 20px;border-radius:var(--radius);font-size:13.5px;font-weight:500;z-index:9999;transform:translateY(80px);opacity:0;transition:.3s;max-width:320px}
+#toast.show{transform:translateY(0);opacity:1}
+
+/* Disclaimer bar */
+.disclaimer-bar{background:linear-gradient(90deg,#fef3c7,#fef9ec);border:1px solid #fcd34d;border-radius:var(--radius);padding:10px 14px;display:flex;align-items:center;gap:8px;margin-bottom:18px;font-size:12px;color:#92400e}
+.disclaimer-bar svg{width:14px;height:14px;fill:#f59e0b;flex-shrink:0}
+
+/* Vital range indicator */
+.vital-range{font-size:10.5px;margin-top:2px}
+.range-normal{color:var(--success)}
+.range-warning{color:var(--warning)}
+.range-critical{color:var(--danger)}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+      </div>
+      <div>
+        <div class="auth-logo-text">Smart Health AI</div>
+        <div class="auth-logo-sub">Clinical Intelligence Platform</div>
+      </div>
+    </div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in to access your health dashboard</div>
+    <div id="auth-error" class="auth-error">Invalid credentials. Please try again.</div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" id="login-user" class="form-input" placeholder="doctor / admin" value="doctor">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" id="login-pass" class="form-input" placeholder="••••••••" value="health123">
+    </div>
+    <button class="auth-btn" id="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="auth-hint">Demo: username <span>doctor</span> / password <span>health123</span></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-inner">
+        <div class="sidebar-icon">
+          <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+        </div>
+        <div>
+          <div class="sidebar-brand-text">Smart Health AI</div>
+          <div class="sidebar-brand-sub">v2.1 • Clinical Edition</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" onclick="showPage('dashboard',this)">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('diagnose',this)">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        AI Diagnose
+      </button>
+      <button class="nav-item" onclick="showPage('patients',this)">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        Patient Management
+      </button>
+      <button class="nav-item" onclick="showPage('doctors',this)">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        Doctor Management
+      </button>
+      <div class="nav-section-label">Reports</div>
+      <button class="nav-item" onclick="showPage('analytics',this)">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+        Analytics
+      </button>
+      <div class="nav-section-label">Account</div>
+      <button class="nav-item" onclick="showPage('profile',this)">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Profile
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="nav-item logout" onclick="doLogout()">
+        <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-title" id="page-title">Dashboard Overview</div>
+          <div class="topbar-date" id="topbar-date"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-badge">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+          AI Active
+        </div>
+        <div class="topbar-user">
+          <div class="topbar-avatar" id="topbar-avatar">DR</div>
+          <div class="topbar-name" id="topbar-username">Dr. Reyes</div>
+        </div>
+        <button class="topbar-btn" onclick="doLogout()">
+          <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="dash-grid">
+
+          <!-- COL 1: PATIENT PROFILE -->
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header">
+                <span class="card-title">Patient Profile</span>
+                <span class="card-badge badge-success">Active</span>
+              </div>
+              <div class="card-body">
+                <div class="profile-avatar">AK</div>
+                <div class="profile-name">Aditya Kumar</div>
+                <div class="profile-sub">Patient ID: #MH-20241</div>
+                <div class="profile-tags">
+                  <span class="profile-tag badge-info">Male</span>
+                  <span class="profile-tag badge-danger">B+</span>
+                  <span class="profile-tag badge-neutral">32 yrs</span>
+                </div>
+                <div class="profile-divider"></div>
+                <div class="profile-row"><span class="profile-key"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 100 10A5 5 0 0012 2zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/></svg>Age</span><span class="profile-val">32 years</span></div>
+                <div class="profile-row"><span class="profile-key">Blood Group</span><span class="profile-val" style="color:var(--danger)">B+</span></div>
+                <div class="profile-row"><span class="profile-key">Email</span><span class="profile-val" style="font-size:11.5px">aditya@email.com</span></div>
+                <div class="profile-row"><span class="profile-key">Phone</span><span class="profile-val">+91 98765 43210</span></div>
+                <div class="profile-row"><span class="profile-key">Height</span><span class="profile-val">175 cm</span></div>
+                <div class="profile-row"><span class="profile-key">Weight</span><span class="profile-val">72 kg</span></div>
+              </div>
+            </div>
+            <!-- DEVICE PANEL -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Connected Device</span>
+                <span class="card-badge badge-success">Online</span>
+              </div>
+              <div class="card-body">
+                <div class="device-status">
+                  <div class="device-dot"></div>
+                  <span class="device-status-text">SmartBand Pro</span>
+                  <span class="device-status-sub">Live sync</span>
+                </div>
+                <div class="synced-vitals">
+                  <div class="synced-item"><div class="synced-val" id="dev-hr">89</div><div class="synced-label">Heart Rate</div></div>
+                  <div class="synced-item"><div class="synced-val" id="dev-spo2">97%</div><div class="synced-label">SpO2</div></div>
+                  <div class="synced-item"><div class="synced-val" id="dev-temp">99.1°</div><div class="synced-label">Temp (°F)</div></div>
+                  <div class="synced-item"><div class="synced-val" id="dev-steps">4,821</div><div class="synced-label">Steps Today</div></div>
+                </div>
+                <button class="checkup-btn" id="checkup-btn" onclick="runCheckup()">
+                  <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+                  Start AI Checkup
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- COL 2: HEALTH MONITORING -->
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header">
+                <span class="card-title">Live Vitals</span>
+                <span class="card-badge badge-info">Real-time</span>
+              </div>
+              <div class="card-body">
+                <div class="vitals-grid">
+                  <div class="vital-card warning" id="vc-hr">
+                    <div class="vital-label"><svg viewBox="0 0 24 24" style="fill:var(--danger)"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Heart Rate</div>
+                    <div><span class="vital-val" id="v-hr">89</span><span class="vital-unit"> bpm</span></div>
+                    <div class="vital-status warning"><div class="vital-dot warning"></div>Slightly Elevated</div>
+                  </div>
+                  <div class="vital-card warning" id="vc-bp">
+                    <div class="vital-label"><svg viewBox="0 0 24 24" style="fill:var(--primary)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>Blood Pressure</div>
+                    <div><span class="vital-val" id="v-bp">128/84</span><span class="vital-unit"> mmHg</span></div>
+                    <div class="vital-status warning"><div class="vital-dot warning"></div>Pre-hypertension</div>
+                  </div>
+                  <div class="vital-card normal" id="vc-spo2">
+                    <div class="vital-label"><svg viewBox="0 0 24 24" style="fill:var(--accent)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>Oxygen Level</div>
+                    <div><span class="vital-val" id="v-spo2">97</span><span class="vital-unit"> %</span></div>
+                    <div class="vital-status normal"><div class="vital-dot normal"></div>Normal</div>
+                  </div>
+                  <div class="vital-card warning" id="vc-temp">
+                    <div class="vital-label"><svg viewBox="0 0 24 24" style="fill:var(--warning)"><path d="M15 13V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8c-1.21.91-2 2.37-2 4 0 2.76 2.24 5 5 5s5-2.24 5-5c0-1.63-.79-3.09-2-4zm-4-2V5c0-.55.45-1 1-1s1 .45 1 1v6h-2z"/></svg>Temperature</div>
+                    <div><span class="vital-val" id="v-temp">99.1</span><span class="vital-unit"> °F</span></div>
+                    <div class="vital-status warning"><div class="vital-dot warning"></div>Low-grade Fever</div>
+                  </div>
+                </div>
+                <!-- ECG -->
+                <div class="section-title"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>ECG Waveform</div>
+                <div class="ecg-label"><div class="ecg-label-dot"></div>Live ECG • Normal Sinus Rhythm</div>
+                <div class="ecg-container"><canvas id="ecg-canvas" class="ecg-canvas"></canvas></div>
+                <!-- TREND TABS -->
+                <div class="section-title" style="margin-top:4px"><svg viewBox="0 0 24 24"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg>Health Trends</div>
+                <div class="chart-tabs">
+                  <button class="chart-tab active" onclick="switchTrend('hr',this)">Heart Rate</button>
+                  <button class="chart-tab" onclick="switchTrend('bp',this)">Blood Pressure</button>
+                  <button class="chart-tab" onclick="switchTrend('spo2',this)">Oxygen</button>
+                </div>
+                <div class="chart-wrap"><canvas id="trend-chart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COL 3: AI DIAGNOSIS -->
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header">
+                <span class="card-title">AI Diagnosis Panel</span>
+                <span class="card-badge badge-warning">Analysis Complete</span>
+              </div>
+              <div class="card-body">
+                <div class="disease-header">
+                  <div><div class="disease-name" id="diag-disease">Influenza</div><div class="disease-sub">Primary diagnosis</div></div>
+                  <span class="card-badge badge-warning">Confidence: <span id="diag-conf-text">74%</span></span>
+                </div>
+                <div class="confidence-bar-outer"><div class="confidence-bar-inner" id="diag-conf-bar" style="width:74%"></div></div>
+                <div class="confidence-labels"><span>0%</span><span>Confidence: <strong id="diag-conf-label">74%</strong></span><span>100%</span></div>
+                <div class="section-title">Severity Level</div>
+                <div class="severity-row">
+                  <div class="severity-pill inactive" id="sev-mild">Mild</div>
+                  <div class="severity-pill moderate" id="sev-moderate">Moderate</div>
+                  <div class="severity-pill inactive" id="sev-severe">Severe</div>
+                  <div class="severity-pill inactive" id="sev-emergency">Emergency</div>
+                </div>
+                <div class="section-title"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>Clinical Reasoning</div>
+                <ul class="reasoning-list" id="reasoning-list">
+                  <li class="reasoning-item"><div class="reasoning-dot"></div>Elevated temperature 99.1°F (Low-grade fever)</li>
+                  <li class="reasoning-item"><div class="reasoning-dot"></div>Elevated heart rate 89 bpm</li>
+                  <li class="reasoning-item"><div class="reasoning-dot"></div>Reported fatigue and body aches</li>
+                  <li class="reasoning-item"><div class="reasoning-dot"></div>Seasonal influenza pattern match</li>
+                </ul>
+                <div class="section-divider"></div>
+                <div class="section-title"><svg viewBox="0 0 24 24"><path d="M6.5 10h-2v5h2v-5zm4 0h-2v5h2v-5zm8.5 7H4v2h15v-2zm-4.5-7h-2v5h2v-5zM11.5 1L2 6v2h19V6l-9.5-5z"/></svg>Suggested Medications</div>
+                <div class="meds-list" id="meds-list">
+                  <div class="med-item"><div><div class="med-name">Oseltamivir (Tamiflu)</div><div class="med-purpose">Antiviral</div></div><span class="med-tag rx">Rx</span></div>
+                  <div class="med-item"><div><div class="med-name">Paracetamol 500mg</div><div class="med-purpose">Fever reduction</div></div><span class="med-tag otc">OTC</span></div>
+                </div>
+                <div class="section-title"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Care Recommendations</div>
+                <div class="care-list" id="care-list">
+                  <div class="care-item"><div class="care-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>Rest 5–7 days</div>
+                  <div class="care-item"><div class="care-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>Hydrate well</div>
+                </div>
+                <div class="emergency-box" id="emergency-box" style="display:none">
+                  <div class="emergency-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div>
+                  <div><div class="emergency-title">Emergency Alert</div><div class="emergency-msg" id="emergency-msg">Critical vitals detected. Consult a doctor immediately.</div></div>
+                </div>
+                <div class="section-divider"></div>
+                <div class="section-title"><svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>Differential Diagnoses</div>
+                <div class="alt-diseases" id="alt-diseases">
+                  <div class="alt-item"><div class="alt-rank">2</div><div class="alt-name">COVID-19</div><div class="alt-bar-outer"><div class="alt-bar-inner" style="width:52%"></div></div><div class="alt-pct">52%</div></div>
+                  <div class="alt-item"><div class="alt-rank">3</div><div class="alt-name">Common Cold</div><div class="alt-bar-outer"><div class="alt-bar-inner" style="width:31%"></div></div><div class="alt-pct">31%</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /dashboard -->
+
+      <!-- ══════════════════════════════════════
+           AI DIAGNOSE PAGE — USER INPUT
+      ══════════════════════════════════════ -->
+      <div class="page" id="page-diagnose">
+        <div class="page-header">
+          <div class="page-heading">AI Diagnosis Engine</div>
+          <div class="page-subheading">Enter patient vitals and symptoms for an AI-powered clinical analysis</div>
+        </div>
+
+        <div class="disclaimer-bar">
+          <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+          For informational purposes only. Always consult a qualified healthcare professional for diagnosis and treatment.
+        </div>
+
+        <div class="diagnose-page-grid">
+
+          <!-- LEFT: INPUT PANEL -->
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header">
+                <span class="card-title">Patient Vitals Input</span>
+                <span class="card-badge badge-info">Step 1 of 3</span>
+              </div>
+              <div class="card-body">
+                <div class="input-section-title">
+                  <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                  Measure & Enter Vitals
+                </div>
+                <div class="vitals-input-grid">
+                  <div class="vital-input-group">
+                    <label class="vital-input-label">
+                      <svg viewBox="0 0 24 24" style="fill:var(--danger)"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                      Heart Rate (bpm)
+                    </label>
+                    <input type="number" id="inp-hr" class="vital-input-field" placeholder="e.g. 85" min="30" max="200" oninput="validateVital(this,'hr')">
+                    <div class="vital-input-hint" id="hint-hr">Normal: 60–100 bpm</div>
+                  </div>
+                  <div class="vital-input-group">
+                    <label class="vital-input-label">
+                      <svg viewBox="0 0 24 24" style="fill:var(--primary)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                      Systolic BP (mmHg)
+                    </label>
+                    <input type="number" id="inp-bp-sys" class="vital-input-field" placeholder="e.g. 120" min="60" max="250" oninput="validateVital(this,'bpsys')">
+                    <div class="vital-input-hint" id="hint-bpsys">Normal: &lt;120 mmHg</div>
+                  </div>
+                  <div class="vital-input-group">
+                    <label class="vital-input-label">
+                      <svg viewBox="0 0 24 24" style="fill:var(--primary)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                      Diastolic BP (mmHg)
+                    </label>
+                    <input type="number" id="inp-bp-dia" class="vital-input-field" placeholder="e.g. 80" min="40" max="150" oninput="validateVital(this,'bpdia')">
+                    <div class="vital-input-hint" id="hint-bpdia">Normal: &lt;80 mmHg</div>
+                  </div>
+                  <div class="vital-input-group">
+                    <label class="vital-input-label">
+                      <svg viewBox="0 0 24 24" style="fill:var(--accent)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                      Oxygen Level (%)
+                    </label>
+                    <input type="number" id="inp-spo2" class="vital-input-field" placeholder="e.g. 98" min="70" max="100" step="0.1" oninput="validateVital(this,'spo2')">
+                    <div class="vital-input-hint" id="hint-spo2">Normal: 95–100%</div>
+                  </div>
+                  <div class="vital-input-group">
+                    <label class="vital-input-label">
+                      <svg viewBox="0 0 24 24" style="fill:var(--warning)"><path d="M15 13V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8c-1.21.91-2 2.37-2 4 0 2.76 2.24 5 5 5s5-2.24 5-5c0-1.63-.79-3.09-2-4zm-4-2V5c0-.55.45-1 1-1s1 .45 1 1v6h-2z"/></svg>
+                      Temperature (°F)
+                    </label>
+                    <input type="number" id="inp-temp" class="vital-input-field" placeholder="e.g. 98.6" min="90" max="110" step="0.1" oninput="validateVital(this,'temp')">
+                    <div class="vital-input-hint" id="hint-temp">Normal: 97–99°F</div>
+                  </div>
+                  <div class="vital-input-group">
+                    <label class="vital-input-label">
+                      <svg viewBox="0 0 24 24" style="fill:var(--success)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                      Patient Age
+                    </label>
+                    <input type="number" id="inp-age" class="vital-input-field" placeholder="e.g. 35" min="1" max="120">
+                    <div class="vital-input-hint">Used for risk stratification</div>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <div class="info-group">
+                    <label class="info-label">Gender</label>
+                    <select id="inp-gender" class="info-select">
+                      <option value="">Select gender</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div class="info-group">
+                    <label class="info-label">Duration of Symptoms</label>
+                    <select id="inp-duration" class="info-select">
+                      <option value="acute">Acute (&lt;24 hrs)</option>
+                      <option value="short">Short (1–3 days)</option>
+                      <option value="week">About a week</option>
+                      <option value="chronic">Chronic (&gt;1 week)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header">
+                <span class="card-title">Symptoms Checker</span>
+                <span class="card-badge badge-info">Step 2 of 3</span>
+              </div>
+              <div class="card-body">
+                <div class="input-section-title">
+                  <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                  Select All Symptoms (tap to select)
+                </div>
+                <div class="symptom-grid" id="symptom-grid">
+                  <!-- filled by JS -->
+                </div>
+                <div class="input-section-title" style="margin-top:10px">
+                  <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                  Chief Complaint (optional)
+                </div>
+                <textarea id="inp-complaint" class="chief-complaint" rows="3" placeholder="Describe the main symptoms in your own words (e.g. 'started with fever 2 days ago, now having chest pain and difficulty breathing')..."></textarea>
+              </div>
+            </div>
+
+            <button class="diagnose-btn" id="diagnose-btn" onclick="runUserDiagnosis()">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+              Run AI Diagnosis
+            </button>
+          </div>
+
+          <!-- RIGHT: RESULTS PANEL -->
+          <div id="result-panel">
+            <!-- Placeholder state -->
+            <div id="result-placeholder">
+              <div class="card">
+                <div class="card-body">
+                  <div class="result-placeholder">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+                    <div class="result-placeholder-title">Awaiting Patient Data</div>
+                    <div class="result-placeholder-sub">Fill in the vitals and select your symptoms on the left, then click "Run AI Diagnosis" to get an instant analysis.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thinking state -->
+            <div id="result-thinking" style="display:none">
+              <div class="card">
+                <div class="card-body">
+                  <div class="ai-thinking" style="display:flex">
+                    <div class="ai-thinking-dots">
+                      <div class="ai-dot"></div>
+                      <div class="ai-dot"></div>
+                      <div class="ai-dot"></div>
+                    </div>
+                    <div class="ai-thinking-text">Analyzing clinical data...</div>
+                    <div class="ai-thinking-sub" id="thinking-step">Evaluating vital signs</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Results state -->
+            <div id="result-content" style="display:none">
+              <!-- PRIMARY DIAGNOSIS CARD -->
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-header">
+                  <span class="card-title">Primary Diagnosis</span>
+                  <span id="res-severity-badge" class="card-badge badge-warning">Moderate</span>
+                </div>
+                <div class="card-body">
+                  <div class="dsb-header">
+                    <div>
+                      <div class="dsb-name" id="res-disease-name">Loading...</div>
+                      <div class="dsb-sub" id="res-disease-sub">AI-generated clinical assessment</div>
+                    </div>
+                    <div class="dsb-conf-badge">
+                      <div class="dsb-conf-pct" id="res-conf-pct">0%</div>
+                      <div class="dsb-conf-label">Confidence</div>
+                    </div>
+                  </div>
+                  <!-- Circular confidence meter -->
+                  <div class="confidence-meter">
+                    <div class="cm-arc">
+                      <svg viewBox="0 0 70 70">
+                        <circle class="cm-arc-bg" cx="35" cy="35" r="28"/>
+                        <circle class="cm-arc-fill" id="res-arc" cx="35" cy="35" r="28" stroke-dasharray="176" stroke-dashoffset="176"/>
+                      </svg>
+                      <div class="cm-pct" id="res-arc-pct">0%</div>
+                    </div>
+                    <div class="cm-info">
+                      <div class="cm-label">Confidence Level</div>
+                      <div class="cm-value" id="res-conf-label">Analyzing...</div>
+                      <div style="font-size:11px;color:var(--text3);margin-top:4px" id="res-conf-desc">Based on symptom-vital correlation</div>
+                    </div>
+                  </div>
+                  <div class="conf-bar-track"><div id="res-conf-bar" class="conf-bar-fill" style="width:0%"></div></div>
+
+                  <!-- Severity pills -->
+                  <div style="margin-top:14px;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--text)">Severity Assessment</div>
+                  <div class="severity-row">
+                    <div class="severity-pill inactive" id="res-sev-mild">Mild</div>
+                    <div class="severity-pill inactive" id="res-sev-moderate">Moderate</div>
+                    <div class="severity-pill inactive" id="res-sev-severe">Severe</div>
+                    <div class="severity-pill inactive" id="res-sev-emergency">Emergency</div>
+                  </div>
+
+                  <!-- Emergency alert -->
+                  <div id="res-emergency-box" style="display:none" class="emergency-box">
+                    <div class="emergency-icon"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div>
+                    <div>
+                      <div class="emergency-title">⚠️ Emergency Alert</div>
+                      <div class="emergency-msg" id="res-emergency-msg">Critical vitals detected. Seek immediate medical attention.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CLINICAL REASONING CARD -->
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-header">
+                  <span class="card-title">Clinical Reasoning</span>
+                  <span class="card-badge badge-neutral">AI Analysis</span>
+                </div>
+                <div class="card-body">
+                  <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Key factors that influenced this diagnosis:</div>
+                  <div class="reasoning-tags" id="res-reasoning-tags"></div>
+                  <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;margin-top:6px">Diagnostic Reasoning Chain</div>
+                  <ul class="reasoning-list" id="res-reasoning-list"></ul>
+                  <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;margin-top:6px">Top 3 Differential Diagnoses</div>
+                  <table class="score-table">
+                    <thead><tr><th>#</th><th>Disease</th><th>Score</th><th>Confidence</th></tr></thead>
+                    <tbody id="res-score-table"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- MEDICATIONS CARD -->
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-header">
+                  <span class="card-title">Doctor's Prescription</span>
+                  <span class="card-badge badge-warning">Review Required</span>
+                </div>
+                <div class="card-body">
+                  <div style="background:#fef9ec;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:12px;color:#92400e;margin-bottom:14px">
+                    ⚕️ Medications below are AI-suggested. A licensed physician must review and prescribe before use.
+                  </div>
+                  <div class="meds-list" id="res-meds-list"></div>
+                  <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px">Recommended Specialist</div>
+                  <div id="res-specialist" style="display:flex;align-items:center;gap:12px;background:var(--primary-light);border-radius:var(--radius);padding:12px 14px">
+                    <div style="width:40px;height:40px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                      <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                    </div>
+                    <div>
+                      <div style="font-size:13px;font-weight:600;color:var(--primary)" id="res-specialist-type">General Physician</div>
+                      <div style="font-size:11.5px;color:var(--text3)">Recommended for this condition</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CARE PLAN CARD -->
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">Care Plan & Recommendations</span>
+                  <span class="card-badge badge-success">Personalized</span>
+                </div>
+                <div class="card-body">
+                  <div class="care-list" id="res-care-list"></div>
+                  <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px;margin-top:6px">Follow-up Schedule</div>
+                  <div id="res-followup" style="background:var(--surface2);border-radius:var(--radius);padding:12px;border:1px solid var(--border);font-size:12.5px;color:var(--text2);line-height:1.7"></div>
+                  <div style="margin-top:14px;padding:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--radius);font-size:11.5px;color:#065f46">
+                    ✅ This analysis was generated using a weighted symptom-vital correlation algorithm across 8 disease profiles.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /diagnose -->
+
+      <!-- PATIENTS PAGE -->
+      <div class="page" id="page-patients">
+        <div class="page-header"><div class="page-heading">Patient Management</div><div class="page-subheading">View and manage all registered patients</div></div>
+        <div class="patient-table-wrap">
+          <div class="table-toolbar">
+            <input type="text" class="table-search" placeholder="Search patients..." oninput="filterPatients(this.value)">
+            <button class="table-btn" onclick="showToast('Add Patient feature coming soon!')"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add Patient</button>
+          </div>
+          <div style="overflow-x:auto"><table id="patient-table"><thead><tr><th>Patient</th><th>Age</th><th>Gender</th><th>Blood Group</th><th>Diagnosis</th><th>Status</th><th>Last Visit</th></tr></thead><tbody id="patient-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- DOCTORS PAGE -->
+      <div class="page" id="page-doctors">
+        <div class="page-header"><div class="page-heading">Doctor Management</div><div class="page-subheading">Medical staff directory and performance</div></div>
+        <div class="doctors-grid" id="doctors-grid"></div>
+      </div>
+
+      <!-- ANALYTICS PAGE -->
+      <div class="page" id="page-analytics">
+        <div class="page-header"><div class="page-heading">Health Analytics</div><div class="page-subheading">Weekly trends and population health insights</div></div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label" style="color:var(--primary)">Total Patients</div><div class="stat-val">1,284</div><div class="stat-change stat-up">↑ 12% this month</div></div>
+          <div class="stat-card"><div class="stat-label" style="color:var(--success)">AI Checkups Today</div><div class="stat-val">347</div><div class="stat-change stat-up">↑ 8% vs yesterday</div></div>
+          <div class="stat-card"><div class="stat-label" style="color:var(--warning)">Alerts Triggered</div><div class="stat-val">23</div><div class="stat-change stat-down">↓ 3 from yesterday</div></div>
+          <div class="stat-card"><div class="stat-label" style="color:var(--success)">Diagnosis Accuracy</div><div class="stat-val">94.2%</div><div class="stat-change stat-up">↑ 1.3% this week</div></div>
+        </div>
+        <div class="analytics-grid">
+          <div class="card analytics-wide"><div class="card-header"><span class="card-title">Weekly Health Trends</span></div><div class="card-body"><div style="height:240px;position:relative"><canvas id="weekly-chart"></canvas></div></div></div>
+          <div class="card"><div class="card-header"><span class="card-title">Disease Distribution</span></div><div class="card-body"><div style="height:220px;position:relative"><canvas id="disease-chart"></canvas></div></div></div>
+          <div class="card"><div class="card-header"><span class="card-title">Age Group Distribution</span></div><div class="card-body"><div style="height:220px;position:relative"><canvas id="age-chart"></canvas></div></div></div>
+        </div>
+      </div>
+
+      <!-- PROFILE PAGE -->
+      <div class="page" id="page-profile">
+        <div class="page-header"><div class="page-heading">My Profile</div><div class="page-subheading">Manage your account and preferences</div></div>
+        <div class="profile-page-grid">
+          <div class="card" style="text-align:center;padding:24px">
+            <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-size:28px;font-weight:700;margin:0 auto 14px">DR</div>
+            <div style="font-size:18px;font-weight:600;color:var(--text);margin-bottom:4px">Dr. Alexandra Reyes</div>
+            <div style="font-size:13px;color:var(--primary);margin-bottom:6px;font-weight:500">Senior Physician • Cardiology</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:18px">MH-DOC-0042 • 12 years experience</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center">
+              <div style="background:var(--bg);border-radius:var(--radius);padding:12px"><div style="font-size:20px;font-weight:700;color:var(--text)">284</div><div style="font-size:11px;color:var(--text3)">Patients</div></div>
+              <div style="background:var(--bg);border-radius:var(--radius);padding:12px"><div style="font-size:20px;font-weight:700;color:var(--text)">96%</div><div style="font-size:11px;color:var(--text3)">Accuracy</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Edit Profile</span></div>
+            <div class="card-body">
+              <div class="form-row"><div><label class="form-label-sm">First Name</label><input class="form-input-sm" value="Alexandra"></div><div><label class="form-label-sm">Last Name</label><input class="form-input-sm" value="Reyes"></div></div>
+              <div class="form-row"><div><label class="form-label-sm">Specialization</label><input class="form-input-sm" value="Cardiology"></div><div><label class="form-label-sm">License No.</label><input class="form-input-sm" value="MH-DOC-0042"></div></div>
+              <div class="form-group-inner"><label class="form-label-sm">Email</label><input class="form-input-sm" value="a.reyes@smarthealth.ai"></div>
+              <div class="form-group-inner"><label class="form-label-sm">Phone</label><input class="form-input-sm" value="+91 99887 76655"></div>
+              <button class="save-btn" onclick="showToast('Profile saved successfully!')">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+    <div class="footer">⚠️ This system is for informational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of a qualified healthcare provider with any questions you may have regarding a medical condition.</div>
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// KNOWLEDGE BASE — Weighted Symptom-Disease Mapping
+// ══════════════════════════════════════════════════════════════
+const DISEASE_KB = {
+  'Influenza': {
+    symptoms: {fever:2.5,cough:2,fatigue:2,bodyAches:2.5,headache:1.5,sorethroat:1.5,runnyNose:1.5,chills:2},
+    vitals: {hrHigh:1.5,tempHigh:2.5},
+    medications: [
+      {name:'Oseltamivir (Tamiflu) 75mg',purpose:'Antiviral — reduces flu duration by 1–2 days',tag:'rx'},
+      {name:'Paracetamol 500mg',purpose:'Antipyretic — controls fever & headache',tag:'otc'},
+      {name:'Ibuprofen 400mg',purpose:'Anti-inflammatory — body aches & myalgia',tag:'otc'},
+      {name:'Cetirizine 10mg',purpose:'Antihistamine — runny nose & sneezing',tag:'otc'}
+    ],
+    care:['Rest for 5–7 days, avoid strenuous activity','Hydrate with 8–10 glasses of water daily','Eat light — soups, fruits, electrolyte drinks','Wear a mask; isolate for 48hrs after fever resolves','Monitor temperature every 4 hours'],
+    specialist:'General Physician / Infectious Disease Specialist',
+    followup:'• Review in 3–5 days if symptoms persist\n• Seek emergency care if breathing difficulty develops\n• Reassess if temperature exceeds 103°F\n• Annual flu vaccination recommended'
+  },
+  'COVID-19': {
+    symptoms: {fever:2.5,cough:2.5,fatigue:2.5,shortnessOfBreath:2,lossOfSmell:3.5,bodyAches:1.5,lossOfTaste:3.5,chills:1.5},
+    vitals: {hrHigh:1.5,tempHigh:2,spo2Low:3.5},
+    medications: [
+      {name:'Nirmatrelvir/Ritonavir (Paxlovid)',purpose:'Antiviral — reduces hospitalization risk',tag:'rx'},
+      {name:'Paracetamol 650mg',purpose:'Fever & pain relief',tag:'otc'},
+      {name:'Vitamin C 1000mg + Zinc 50mg',purpose:'Immune support & recovery',tag:'otc'},
+      {name:'Vitamin D3 5000 IU',purpose:'Immune modulation',tag:'otc'}
+    ],
+    care:['Strict isolation for minimum 5 days from symptom onset','Monitor SpO2 every 4 hours — seek help if below 94%','Prone positioning (lying face down) if breathing is difficult','Stay hydrated; small frequent meals only','Track symptoms daily in a health diary'],
+    specialist:'Pulmonologist / Infectious Disease Specialist',
+    followup:'• Daily SpO2 monitoring for 14 days\n• PCR or RAT test on Day 5\n• Chest X-ray if breathlessness persists\n• Long COVID assessment at 4-week mark'
+  },
+  'Hypertension': {
+    symptoms: {headache:2,dizziness:2,blurredVision:2.5,chestPain:1.5,nosebleed:2,palpitations:1.5,faceFlushing:1},
+    vitals: {bpHigh:4,hrHigh:1},
+    medications: [
+      {name:'Amlodipine 5mg (daily)',purpose:'Calcium channel blocker — lowers BP',tag:'rx'},
+      {name:'Losartan 50mg (daily)',purpose:'ARB — blood pressure management',tag:'rx'},
+      {name:'Aspirin 75mg (daily)',purpose:'Cardiovascular protection',tag:'rx'},
+      {name:'CoQ10 100mg',purpose:'Antioxidant — cardiovascular health support',tag:'otc'}
+    ],
+    care:['Low sodium diet (< 2g/day) — avoid processed foods','Regular aerobic exercise 30 min/day, 5 days/week','Avoid alcohol, smoking, and excessive caffeine','Monitor BP twice daily at same time each day','Manage stress — yoga, meditation, breathing exercises'],
+    specialist:'Cardiologist / Internal Medicine Specialist',
+    followup:'• BP check in 1 week to assess medication response\n• ECG in 2 weeks\n• Kidney function tests in 1 month\n• Fundus examination every 6 months'
+  },
+  'Diabetes': {
+    symptoms: {frequentUrination:2.5,excessiveThirst:2.5,blurredVision:2,fatigue:1.5,slowHealing:2.5,tingling:2,weightLoss:2,nightSweats:1.5},
+    vitals: {hrHigh:0.5,bpHigh:1.5},
+    medications: [
+      {name:'Metformin 500mg (twice daily)',purpose:'Reduces hepatic glucose production',tag:'rx'},
+      {name:'Glipizide 5mg (before meals)',purpose:'Stimulates insulin release from pancreas',tag:'rx'},
+      {name:'Chromium Picolinate 200mcg',purpose:'Enhances insulin sensitivity naturally',tag:'otc'}
+    ],
+    care:['Low glycemic index diet — whole grains, vegetables, legumes','Monitor blood glucose 3x daily (fasting, post-meal, bedtime)','Exercise 150 min/week moderate intensity','Inspect feet daily for sores or infections','Annual eye, kidney, and foot specialist exams'],
+    specialist:'Endocrinologist / Diabetologist',
+    followup:'• HbA1c test in 3 months\n• Fasting glucose weekly initially\n• Kidney function (eGFR + creatinine) in 1 month\n• Ophthalmology review annually'
+  },
+  'Asthma': {
+    symptoms: {cough:2.5,wheezing:3.5,shortnessOfBreath:3,chestTightness:2.5,breathingDifficulty:3,nocturnalSymptoms:2},
+    vitals: {spo2Low:2.5,hrHigh:1.5},
+    medications: [
+      {name:'Salbutamol Inhaler (2 puffs as needed)',purpose:'SABA — rapid bronchodilation for acute relief',tag:'rx'},
+      {name:'Budesonide Inhaler (daily)',purpose:'ICS — reduces airway inflammation',tag:'rx'},
+      {name:'Montelukast 10mg (evening)',purpose:'LTRA — daily controller, reduces triggers',tag:'rx'},
+      {name:'Magnesium 400mg',purpose:'Bronchodilator effect, reduces frequency',tag:'otc'}
+    ],
+    care:['Identify & avoid triggers (dust, pollen, smoke, cold air)','Use peak flow meter daily and log readings','Keep rescue inhaler always accessible','Avoid cold air outdoor exercise during flares','Consider air purifier for bedroom'],
+    specialist:'Pulmonologist / Allergist',
+    followup:'• Peak flow diary review in 1 week\n• Spirometry every 3 months\n• Allergy testing to identify triggers\n• Annual flu vaccination strongly recommended'
+  },
+  'Heart Disease': {
+    symptoms: {chestPain:3.5,shortnessOfBreath:2.5,fatigue:2,swelling:2,palpitations:2.5,dizziness:1.5,armPain:2.5,jawPain:2},
+    vitals: {hrHigh:2.5,bpHigh:2.5,spo2Low:1.5},
+    medications: [
+      {name:'Aspirin 100mg (daily)',purpose:'Antiplatelet — prevents arterial clot formation',tag:'rx'},
+      {name:'Atorvastatin 40mg (evening)',purpose:'Statin — reduces LDL cholesterol',tag:'rx'},
+      {name:'Metoprolol 25mg (twice daily)',purpose:'Beta-blocker — rate control & cardiac protection',tag:'rx'},
+      {name:'Nitroglycerin spray (as needed)',purpose:'Vasodilator — acute chest pain relief',tag:'rx'}
+    ],
+    care:['Heart-healthy diet — DASH or Mediterranean diet','Cardiac rehabilitation program enrollment','Avoid heavy lifting and isometric exercises','Regular ECG monitoring every 3 months','Strict BP and cholesterol control'],
+    specialist:'Cardiologist (Urgent Referral Recommended)',
+    followup:'• ECG + echocardiogram within 1 week\n• Stress test in 2–4 weeks\n• Cardiac biomarkers (troponin) if chest pain worsens\n• Monthly BP and weight monitoring'
+  },
+  'Anemia': {
+    symptoms: {fatigue:3,weakness:2.5,paleness:2.5,dizziness:2,shortnessOfBreath:1.5,palpitations:2,coldHands:2,headache:1.5},
+    vitals: {hrHigh:2},
+    medications: [
+      {name:'Ferrous Sulfate 325mg (3x daily)',purpose:'Iron supplement — raises hemoglobin levels',tag:'otc'},
+      {name:'Folic Acid 5mg (daily)',purpose:'Essential for RBC production & folate anemia',tag:'otc'},
+      {name:'Vitamin B12 1000mcg (daily)',purpose:'Corrects B12 deficiency & pernicious anemia',tag:'otc'},
+      {name:'Vitamin C 500mg (with iron)',purpose:'Enhances iron absorption significantly',tag:'otc'}
+    ],
+    care:['Iron-rich diet — red meat, spinach, lentils, fortified cereals','Take iron supplements 30 min before meals','Avoid tea/coffee within 1 hour of iron doses','Cook in cast-iron cookware when possible','Recheck hemoglobin and ferritin in 4–6 weeks'],
+    specialist:'Hematologist / Internal Medicine',
+    followup:'• Complete Blood Count (CBC) in 4 weeks\n• Serum ferritin + iron studies in 6 weeks\n• Bone marrow biopsy if anemia is refractory\n• B12 and folate levels every 3 months'
+  },
+  'Kidney Disease': {
+    symptoms: {swelling:2.5,fatigue:2.5,backPain:3,frequentUrination:2,nausea:2,bloodInUrine:3.5,foamyUrine:2.5,itching:2},
+    vitals: {bpHigh:2.5,hrHigh:0.5},
+    medications: [
+      {name:'Ramipril 5mg (daily)',purpose:'ACE inhibitor — renal protection & BP control',tag:'rx'},
+      {name:'Furosemide 40mg (morning)',purpose:'Loop diuretic — reduces fluid retention',tag:'rx'},
+      {name:'Sodium Bicarbonate 650mg',purpose:'Corrects metabolic acidosis',tag:'rx'},
+      {name:'Calcitrol 0.25mcg (daily)',purpose:'Active Vitamin D — bone health in CKD',tag:'rx'}
+    ],
+    care:['Low protein (0.6–0.8g/kg/day), low potassium, low phosphorus diet','Strict fluid restriction as prescribed by nephrologist','Avoid NSAIDs, contrast dyes, and nephrotoxic antibiotics','Monitor weight daily — report sudden gain (>2kg/day)','Track urine output and color daily'],
+    specialist:'Nephrologist (Urgent Consultation)',
+    followup:'• eGFR + creatinine in 2 weeks\n• Urine protein:creatinine ratio monthly\n• Renal ultrasound in 1 month\n• Dialysis evaluation if eGFR < 15'
+  }
+};
+
+const SYMPTOMS_LIST = [
+  {id:'fever',label:'🤒 Fever'},
+  {id:'cough',label:'😮‍💨 Cough'},
+  {id:'fatigue',label:'😴 Fatigue'},
+  {id:'bodyAches',label:'💪 Body Aches'},
+  {id:'headache',label:'🤕 Headache'},
+  {id:'sorethroat',label:'😮 Sore Throat'},
+  {id:'runnyNose',label:'🤧 Runny Nose'},
+  {id:'chills',label:'🥶 Chills'},
+  {id:'shortnessOfBreath',label:'😤 Short of Breath'},
+  {id:'lossOfSmell',label:'👃 Loss of Smell'},
+  {id:'lossOfTaste',label:'👅 Loss of Taste'},
+  {id:'chestPain',label:'💔 Chest Pain'},
+  {id:'chestTightness',label:'🫁 Chest Tightness'},
+  {id:'wheezing',label:'🫁 Wheezing'},
+  {id:'breathingDifficulty',label:'🌬️ Breathing Difficulty'},
+  {id:'dizziness',label:'😵 Dizziness'},
+  {id:'palpitations',label:'💓 Palpitations'},
+  {id:'blurredVision',label:'👁️ Blurred Vision'},
+  {id:'nosebleed',label:'🩸 Nosebleed'},
+  {id:'swelling',label:'🦵 Swelling'},
+  {id:'frequentUrination',label:'🚽 Frequent Urination'},
+  {id:'excessiveThirst',label:'💧 Excessive Thirst'},
+  {id:'fatigue',label:'😩 Weakness'},
+  {id:'nausea',label:'🤢 Nausea'},
+  {id:'backPain',label:'🔙 Back Pain'},
+  {id:'tingling',label:'⚡ Tingling'},
+  {id:'slowHealing',label:'🩹 Slow Healing'},
+  {id:'paleness',label:'😶 Paleness'},
+  {id:'weakness',label:'💤 General Weakness'},
+  {id:'coldHands',label:'🥶 Cold Extremities'},
+  {id:'armPain',label:'💪 Arm/Jaw Pain'},
+  {id:'nightSweats',label:'🌙 Night Sweats'},
+  {id:'weightLoss',label:'⚖️ Unexplained Weight Loss'},
+  {id:'bloodInUrine',label:'🩸 Blood in Urine'},
+  {id:'itching',label:'🤚 Skin Itching'},
+];
+
+// Remove duplicates by id
+const UNIQUE_SYMPTOMS = [...new Map(SYMPTOMS_LIST.map(s=>[s.id,s])).values()];
+
+// ══════════════════════════════════════════════════════════════
+// CORE DIAGNOSIS ENGINE — Weighted Scoring Algorithm
+// ══════════════════════════════════════════════════════════════
+function diagnoseEngine(symptoms, vitals) {
+  const hr = parseFloat(vitals.hr) || 75;
+  const temp = parseFloat(vitals.temp) || 98.6;
+  const spo2 = parseFloat(vitals.spo2) || 98;
+  const bpSys = parseFloat(vitals.bpSys) || 120;
+  const bpDia = parseFloat(vitals.bpDia) || 80;
+  const age = parseInt(vitals.age) || 35;
+  const duration = vitals.duration || 'short';
+
+  const scores = {};
+
+  for (const [disease, data] of Object.entries(DISEASE_KB)) {
+    let score = 0;
+    let maxPossible = 0;
+
+    // Symptom scoring
+    for (const [sym, weight] of Object.entries(data.symptoms)) {
+      maxPossible += weight;
+      if (symptoms.includes(sym)) score += weight;
+    }
+
+    // Vital sign scoring
+    const vitalScore = {};
+    if (data.vitals.hrHigh && hr > 100) { score += data.vitals.hrHigh; maxPossible += data.vitals.hrHigh; vitalScore.hr = true; }
+    if (data.vitals.hrHigh && hr > 90 && hr <= 100) { score += data.vitals.hrHigh * 0.5; vitalScore.hr = 'mild'; }
+    if (data.vitals.tempHigh && temp > 99) { score += data.vitals.tempHigh; maxPossible += data.vitals.tempHigh; vitalScore.temp = true; }
+    if (data.vitals.spo2Low && spo2 < 95) { score += data.vitals.spo2Low; maxPossible += data.vitals.spo2Low; vitalScore.spo2 = true; }
+    if (data.vitals.spo2Low && spo2 < 98 && spo2 >= 95) { score += data.vitals.spo2Low * 0.3; }
+    if (data.vitals.bpHigh && bpSys > 140) { score += data.vitals.bpHigh; maxPossible += data.vitals.bpHigh; vitalScore.bp = true; }
+    if (data.vitals.bpHigh && bpSys > 120 && bpSys <= 140) { score += data.vitals.bpHigh * 0.4; }
+
+    // Age-based risk adjustments
+    if (disease === 'Heart Disease' && age > 55) score *= 1.2;
+    if (disease === 'Hypertension' && age > 45) score *= 1.15;
+    if (disease === 'Diabetes' && age > 40) score *= 1.1;
+    if (disease === 'Influenza' && (age < 5 || age > 65)) score *= 1.1;
+    if (disease === 'Kidney Disease' && age > 60) score *= 1.15;
+
+    // Duration adjustment
+    if (duration === 'acute' && ['Influenza','COVID-19'].includes(disease)) score *= 1.1;
+    if (duration === 'chronic' && ['Hypertension','Diabetes','Asthma','Kidney Disease'].includes(disease)) score *= 1.2;
+
+    scores[disease] = { raw: score, maxPossible: Math.max(maxPossible, 1), vitalScore };
+  }
+
+  // Normalize to confidence percentages
+  const maxRaw = Math.max(...Object.values(scores).map(s => s.raw));
+  const results = Object.entries(scores)
+    .map(([disease, s]) => ({
+      disease,
+      rawScore: s.raw,
+      confidence: maxRaw > 0 ? Math.min(97, Math.round((s.raw / maxRaw) * 88 + (s.raw > 0 ? 5 : 0))) : 0,
+      vitalScore: s.vitalScore
+    }))
+    .sort((a, b) => b.rawScore - a.rawScore);
+
+  return results;
+}
+
+function getSeverity(vitals) {
+  const hr = parseFloat(vitals.hr) || 75;
+  const temp = parseFloat(vitals.temp) || 98.6;
+  const spo2 = parseFloat(vitals.spo2) || 98;
+  const bpSys = parseFloat(vitals.bpSys) || 120;
+  let score = 0;
+  if (hr > 130 || hr < 45) score += 4;
+  else if (hr > 110) score += 2;
+  else if (hr > 100) score += 1;
+  if (temp > 103.5) score += 4;
+  else if (temp > 101) score += 2;
+  else if (temp > 99) score += 1;
+  if (spo2 < 88) score += 5;
+  else if (spo2 < 92) score += 3;
+  else if (spo2 < 95) score += 1;
+  if (bpSys > 180) score += 4;
+  else if (bpSys > 160) score += 2;
+  else if (bpSys > 140) score += 1;
+  if (score >= 7) return 'emergency';
+  if (score >= 4) return 'severe';
+  if (score >= 2) return 'moderate';
+  return 'mild';
+}
+
+function buildReasoningTags(symptoms, vitals) {
+  const tags = [];
+  const hr = parseFloat(vitals.hr);
+  const temp = parseFloat(vitals.temp);
+  const spo2 = parseFloat(vitals.spo2);
+  const bpSys = parseFloat(vitals.bpSys);
+  if (hr && hr > 100) tags.push({text:`HR: ${hr} bpm (Elevated)`, type:'vital'});
+  else if (hr && hr < 60) tags.push({text:`HR: ${hr} bpm (Low)`, type:'vital'});
+  else if (hr) tags.push({text:`HR: ${hr} bpm (Normal)`, type:'vital'});
+  if (temp && temp > 99) tags.push({text:`Temp: ${temp}°F (Fever)`, type:'vital'});
+  else if (temp) tags.push({text:`Temp: ${temp}°F (Normal)`, type:'vital'});
+  if (spo2 && spo2 < 95) tags.push({text:`SpO2: ${spo2}% (Low)`, type:'vital'});
+  else if (spo2) tags.push({text:`SpO2: ${spo2}% (Normal)`, type:'vital'});
+  if (bpSys && bpSys > 140) tags.push({text:`BP: ${bpSys} mmHg (High)`, type:'vital'});
+  else if (bpSys) tags.push({text:`BP: ${bpSys}/${vitals.bpDia} mmHg`, type:'vital'});
+  const symLabels = {fever:'Fever reported',cough:'Persistent cough',fatigue:'Fatigue',bodyAches:'Body/muscle aches',headache:'Headache',lossOfSmell:'Loss of smell',lossOfTaste:'Loss of taste',chestPain:'Chest pain',shortnessOfBreath:'Shortness of breath',wheezing:'Wheezing',dizziness:'Dizziness',palpitations:'Heart palpitations',frequentUrination:'Frequent urination',excessiveThirst:'Excessive thirst',swelling:'Edema/swelling',blurredVision:'Blurred vision',nausea:'Nausea',backPain:'Back/flank pain',weakness:'General weakness',paleness:'Pallor/paleness',bloodInUrine:'Hematuria',tingling:'Peripheral tingling',chills:'Chills'};
+  symptoms.slice(0,6).forEach(s => { if(symLabels[s]) tags.push({text:symLabels[s],type:'symptom'}); });
+  return tags;
+}
+
+function buildReasoningLines(symptoms, vitals, topDisease) {
+  const lines = [];
+  const hr = parseFloat(vitals.hr);
+  const temp = parseFloat(vitals.temp);
+  const spo2 = parseFloat(vitals.spo2);
+  const bpSys = parseFloat(vitals.bpSys);
+  const bpDia = parseFloat(vitals.bpDia);
+  const duration = vitals.duration;
+  const durationText = {acute:'less than 24 hours',short:'1–3 days',week:'about a week',chronic:'more than 1 week'};
+
+  if (symptoms.length > 0) {
+    const kb = DISEASE_KB[topDisease];
+    const matchedSymptoms = symptoms.filter(s => kb && kb.symptoms[s]);
+    if (matchedSymptoms.length > 0) {
+      const symNames = matchedSymptoms.map(s => s.replace(/([A-Z])/g,' $1').toLowerCase()).slice(0,3).join(', ');
+      lines.push(`Patient reports ${symptoms.length} symptom(s); ${matchedSymptoms.length} match ${topDisease} profile (${symNames})`);
+    }
+  }
+  if (temp && temp > 99) lines.push(`Elevated temperature ${temp}°F — suggests active infection or inflammatory response`);
+  if (hr && hr > 100) lines.push(`Tachycardia (HR ${hr} bpm) — indicates physiological stress or infection`);
+  if (spo2 && spo2 < 95) lines.push(`Reduced oxygen saturation (${spo2}%) — possible respiratory compromise`);
+  if (bpSys && bpSys > 140) lines.push(`Hypertensive reading (${bpSys}/${bpDia} mmHg) — consistent with cardiovascular involvement`);
+  if (vitals.age && parseInt(vitals.age) > 55) lines.push(`Age ${vitals.age} — elevated risk profile for cardiovascular and metabolic conditions`);
+  if (duration) lines.push(`Symptom duration: ${durationText[duration] || duration} — influences acuity classification`);
+  lines.push(`Weighted symptom-vital correlation algorithm processed ${Object.keys(DISEASE_KB).length} disease profiles`);
+  return lines.slice(0,6);
+}
+
+// ══════════════════════════════════════════════════════════════
+// USER DIAGNOSIS FLOW
+// ══════════════════════════════════════════════════════════════
+let selectedSymptoms = [];
+
+function initSymptomGrid() {
+  const grid = document.getElementById('symptom-grid');
+  grid.innerHTML = UNIQUE_SYMPTOMS.map(s =>
+    `<div class="sym-chip" data-id="${s.id}" onclick="toggleSymptom(this,'${s.id}')">${s.label}</div>`
+  ).join('');
+}
+
+function toggleSymptom(el, id) {
+  el.classList.toggle('selected');
+  if (selectedSymptoms.includes(id)) {
+    selectedSymptoms = selectedSymptoms.filter(s => s !== id);
+  } else {
+    selectedSymptoms.push(id);
+  }
+}
+
+function validateVital(el, type) {
+  const v = parseFloat(el.value);
+  const hint = document.getElementById('hint-' + type);
+  const ranges = {
+    hr: {normal:[60,100], warning:[40,130], label:'Normal: 60–100 bpm'},
+    bpsys: {normal:[90,120], warning:[80,180], label:'Normal: <120 mmHg'},
+    bpdia: {normal:[60,80], warning:[50,110], label:'Normal: <80 mmHg'},
+    spo2: {normal:[95,100], warning:[88,95], label:'Normal: 95–100%'},
+    temp: {normal:[97,99], warning:[96,103], label:'Normal: 97–99°F'}
+  };
+  if (!hint || !ranges[type]) return;
+  const r = ranges[type];
+  if (isNaN(v)) { hint.textContent = r.label; hint.className = 'vital-input-hint'; return; }
+  if (v >= r.normal[0] && v <= r.normal[1]) {
+    hint.textContent = '✓ Normal range'; hint.className = 'vital-input-hint range-normal';
+    el.style.borderColor = 'var(--success)';
+  } else if (v >= r.warning[0] && v <= r.warning[1]) {
+    hint.textContent = '⚠ Outside normal range'; hint.className = 'vital-input-hint range-warning';
+    el.style.borderColor = 'var(--warning)';
+  } else {
+    hint.textContent = '🔴 Critical value'; hint.className = 'vital-input-hint range-critical';
+    el.style.borderColor = 'var(--danger)';
+  }
+}
+
+const thinkingSteps = [
+  'Evaluating vital signs...',
+  'Mapping symptom clusters...',
+  'Cross-referencing disease profiles...',
+  'Calculating confidence scores...',
+  'Assessing severity level...',
+  'Generating care recommendations...',
+  'Finalizing clinical report...'
+];
+
+function runUserDiagnosis() {
+  const hr = document.getElementById('inp-hr').value;
+  const bpSys = document.getElementById('inp-bp-sys').value;
+  const bpDia = document.getElementById('inp-bp-dia').value;
+  const spo2 = document.getElementById('inp-spo2').value;
+  const temp = document.getElementById('inp-temp').value;
+  const age = document.getElementById('inp-age').value;
+  const duration = document.getElementById('inp-duration').value;
+
+  if (!hr && !temp && !spo2 && selectedSymptoms.length === 0) {
+    showToast('⚠ Please enter at least some vitals or select symptoms.');
+    return;
+  }
+
+  const vitals = {hr, bpSys, bpDia, spo2, temp, age, duration};
+
+  // Switch to thinking state
+  document.getElementById('result-placeholder').style.display = 'none';
+  document.getElementById('result-thinking').style.display = 'block';
+  document.getElementById('result-content').style.display = 'none';
+
+  const diagBtn = document.getElementById('diagnose-btn');
+  diagBtn.innerHTML = '<div class="spinner"></div> Analyzing...';
+  diagBtn.disabled = true;
+
+  let step = 0;
+  const stepInterval = setInterval(() => {
+    document.getElementById('thinking-step').textContent = thinkingSteps[step % thinkingSteps.length];
+    step++;
+  }, 380);
+
+  setTimeout(() => {
+    clearInterval(stepInterval);
+    const results = diagnoseEngine(selectedSymptoms, vitals);
+    const severity = getSeverity(vitals);
+    displayDiagnosisResults(results, vitals, selectedSymptoms, severity);
+    document.getElementById('result-thinking').style.display = 'none';
+    document.getElementById('result-content').style.display = 'block';
+    diagBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Analysis Complete';
+    setTimeout(() => {
+      diagBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg> Run AI Diagnosis';
+      diagBtn.disabled = false;
+    }, 3000);
+    showToast('✅ AI Diagnosis complete! Review the results panel.');
+    // Scroll to results
+    document.getElementById('result-content').scrollIntoView({behavior:'smooth',block:'start'});
+  }, 2800);
+}
+
+function displayDiagnosisResults(results, vitals, symptoms, severity) {
+  const top = results[0];
+  const kb = DISEASE_KB[top.disease] || {};
+
+  // Primary disease
+  document.getElementById('res-disease-name').textContent = top.disease;
+  document.getElementById('res-disease-sub').textContent = `AI-generated clinical assessment • ${symptoms.length} symptom(s) analyzed`;
+
+  // Confidence
+  const conf = top.confidence;
+  document.getElementById('res-conf-pct').textContent = conf + '%';
+  setTimeout(() => {
+    document.getElementById('res-conf-bar').style.width = conf + '%';
+    // Arc animation
+    const circumference = 2 * Math.PI * 28; // r=28
+    const offset = circumference - (conf / 100) * circumference;
+    document.getElementById('res-arc').style.strokeDashoffset = offset;
+    document.getElementById('res-arc-pct').textContent = conf + '%';
+  }, 100);
+  const confLabels = conf >= 80 ? 'High Confidence' : conf >= 60 ? 'Moderate Confidence' : conf >= 40 ? 'Low Confidence' : 'Very Low Confidence';
+  document.getElementById('res-conf-label').textContent = confLabels;
+  document.getElementById('res-conf-desc').textContent = conf >= 70 ? 'Strong symptom-vital pattern match' : 'Partial pattern match — consider differential diagnoses';
+
+  // Severity badge
+  const severityColors = {mild:'badge-success', moderate:'badge-warning', severe:'badge-danger', emergency:'badge-danger'};
+  const sbadge = document.getElementById('res-severity-badge');
+  sbadge.className = 'card-badge ' + (severityColors[severity] || 'badge-warning');
+  sbadge.textContent = severity.charAt(0).toUpperCase() + severity.slice(1);
+
+  // Severity pills
+  ['mild','moderate','severe','emergency'].forEach(s => {
+    const el = document.getElementById('res-sev-' + s);
+    el.className = 'severity-pill ' + (s === severity ? s : 'inactive');
+  });
+
+  // Emergency alert
+  const emBox = document.getElementById('res-emergency-box');
+  if (severity === 'emergency' || severity === 'severe') {
+    emBox.style.display = 'flex';
+    document.getElementById('res-emergency-msg').textContent = severity === 'emergency'
+      ? '🚨 Critical vitals detected. Call emergency services (108/112) immediately or go to nearest ER.'
+      : '⚠️ Severe symptoms present. Visit a physician today. Do not delay — monitor vitals continuously.';
+  } else {
+    emBox.style.display = 'none';
+  }
+
+  // Reasoning tags
+  const tags = buildReasoningTags(symptoms, vitals);
+  document.getElementById('res-reasoning-tags').innerHTML = tags.map(t =>
+    `<span class="rtag rtag-${t.type}">${t.text}</span>`
+  ).join('');
+
+  // Reasoning lines
+  const lines = buildReasoningLines(symptoms, vitals, top.disease);
+  document.getElementById('res-reasoning-list').innerHTML = lines.map(l =>
+    `<li class="reasoning-item"><div class="reasoning-dot"></div>${l}</li>`
+  ).join('');
+
+  // Score table — top 3
+  const top3 = results.slice(0, 3);
+  const maxScore = top3[0].rawScore;
+  document.getElementById('res-score-table').innerHTML = top3.map((r, i) => `
+    <tr>
+      <td><div class="score-rank rank-${i+1}">${i+1}</div></td>
+      <td><strong>${r.disease}</strong></td>
+      <td>
+        <div>${r.rawScore.toFixed(1)}</div>
+        <div class="score-bar-mini" style="width:${maxScore > 0 ? (r.rawScore/maxScore*100).toFixed(0) : 0}%"></div>
+      </td>
+      <td><strong style="color:${i===0?'var(--primary)':i===1?'var(--accent)':'var(--text3)'}">${r.confidence}%</strong></td>
+    </tr>
+  `).join('');
+
+  // Medications
+  document.getElementById('res-meds-list').innerHTML = (kb.medications || []).map(m => `
+    <div class="med-item">
+      <div>
+        <div class="med-name">${m.name}</div>
+        <div class="med-purpose">${m.purpose}</div>
+      </div>
+      <span class="med-tag ${m.tag}">${m.tag === 'rx' ? 'Rx' : 'OTC'}</span>
+    </div>
+  `).join('');
+
+  // Specialist
+  document.getElementById('res-specialist-type').textContent = kb.specialist || 'General Physician';
+
+  // Care plan
+  document.getElementById('res-care-list').innerHTML = (kb.care || []).map(c => `
+    <div class="care-item">
+      <div class="care-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+      ${c}
+    </div>
+  `).join('');
+
+  // Follow-up
+  document.getElementById('res-followup').innerHTML = (kb.followup || 'Schedule follow-up with your physician in 1 week.').replace(/\n/g,'<br>');
+}
+
+// ══════════════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════════════
+const USERS = {doctor:'health123', admin:'admin2024'};
+let currentUser = null;
+
+function doLogin() {
+  const u = document.getElementById('login-user').value;
+  const p = document.getElementById('login-pass').value;
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('auth-error');
+  btn.innerHTML = '<div class="spinner"></div>';
+  btn.disabled = true;
+  setTimeout(() => {
+    if (USERS[u] && USERS[u] === p) {
+      currentUser = u;
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      initApp();
+    } else {
+      err.style.display = 'block';
+      btn.innerHTML = 'Sign In';
+      btn.disabled = false;
+    }
+  }, 800);
+}
+
+document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════
+const pageTitles = {
+  dashboard:'Dashboard Overview',
+  diagnose:'AI Diagnosis Engine',
+  patients:'Patient Management',
+  doctors:'Doctor Management',
+  analytics:'Health Analytics',
+  profile:'My Profile'
+};
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('page-title').textContent = pageTitles[id];
+  if (id === 'analytics') initAnalyticsCharts();
+}
+
+// ══════════════════════════════════════════════════════════════
+// ECG ANIMATION
+// ══════════════════════════════════════════════════════════════
+let ecgPos = 0;
+
+function generateECGPoint(x) {
+  const cycle = x % 100;
+  if (cycle < 10) return 0.5 + Math.sin(cycle / 10 * Math.PI) * 0.02;
+  if (cycle < 15) return 0.5 - 0.05;
+  if (cycle < 17) return 0.5 + 0.35;
+  if (cycle < 19) return 0.5 - 0.25;
+  if (cycle < 22) return 0.5 + 0.45;
+  if (cycle < 25) return 0.5 - 0.1;
+  if (cycle < 30) return 0.5 + Math.sin((cycle - 25) / 10 * Math.PI) * 0.08;
+  if (cycle < 40) return 0.5 + Math.sin((cycle - 30) / 10 * Math.PI) * 0.12;
+  return 0.5 + (Math.random() - 0.5) * 0.02;
+}
+
+function drawECG() {
+  const canvas = document.getElementById('ecg-canvas');
+  if (!canvas || !canvas.parentElement || !document.getElementById('page-dashboard').classList.contains('active')) {
+    requestAnimationFrame(drawECG); return;
+  }
+  const W = canvas.parentElement.offsetWidth;
+  const H = canvas.parentElement.offsetHeight;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(16,185,129,0.1)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 10) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 10) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ecgPos = (ecgPos + 0.8) % 100;
+  ctx.beginPath();
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = '#10b981';
+  ctx.shadowBlur = 4;
+  const pts = 300;
+  for (let i = 0; i < pts; i++) {
+    const x = (i / pts) * W;
+    const yv = generateECGPoint(ecgPos + i * 0.5);
+    const y = H * (1 - yv * 0.85);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  requestAnimationFrame(drawECG);
+}
+
+// ══════════════════════════════════════════════════════════════
+// TREND CHART
+// ══════════════════════════════════════════════════════════════
+let trendChart = null;
+const trendData = {
+  hr:{label:'Heart Rate (bpm)',color:'#ef4444',data:[82,85,88,84,90,87,89],max:130,min:50},
+  bp:{label:'Systolic BP (mmHg)',color:'#1a56db',data:[125,129,131,127,130,128,128],max:180,min:90},
+  spo2:{label:'Oxygen Level (%)',color:'#0ea5e9',data:[98,97,96,98,97,97,97],max:100,min:88}
+};
+const trendLabels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function initTrendChart(type = 'hr') {
+  const d = trendData[type];
+  const ctx = document.getElementById('trend-chart');
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(ctx, {
+    type:'line',
+    data:{labels:trendLabels,datasets:[{label:d.label,data:d.data,borderColor:d.color,backgroundColor:d.color+'20',fill:true,tension:.4,pointBackgroundColor:d.color,pointRadius:4,pointHoverRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:d.min,max:d.max,grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}
+  });
+}
+
+function switchTrend(type, btn) {
+  document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  initTrendChart(type);
+}
+
+// ══════════════════════════════════════════════════════════════
+// ANALYTICS
+// ══════════════════════════════════════════════════════════════
+let analyticsInited = false;
+
+function initAnalyticsCharts() {
+  if (analyticsInited) return;
+  analyticsInited = true;
+  new Chart(document.getElementById('weekly-chart'), {type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Avg HR',data:[82,84,86,83,88,85,86],borderColor:'#ef4444',tension:.4,fill:false,pointRadius:3},{label:'Avg BP Sys',data:[128,131,129,132,130,128,129],borderColor:'#1a56db',borderDash:[5,5],tension:.4,fill:false,pointRadius:3},{label:'Avg SpO2',data:[97,97,96,98,97,97,97],borderColor:'#10b981',borderDash:[2,2],tension:.4,fill:false,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12}}},scales:{y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+  new Chart(document.getElementById('disease-chart'), {type:'doughnut',data:{labels:['Influenza','Hypertension','COVID-19','Diabetes','Asthma','Other'],datasets:[{data:[28,22,18,14,10,8],backgroundColor:['#ef4444','#1a56db','#f59e0b','#10b981','#0ea5e9','#94a3b8'],borderWidth:2,borderColor:'white'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12,padding:10}}}}});
+  new Chart(document.getElementById('age-chart'), {type:'bar',data:{labels:['0–18','19–30','31–45','46–60','61–75','75+'],datasets:[{label:'Patients',data:[89,234,387,312,198,64],backgroundColor:'#1a56db99',borderColor:'#1a56db',borderWidth:1.5,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+}
+
+// ══════════════════════════════════════════════════════════════
+// PATIENT TABLE
+// ══════════════════════════════════════════════════════════════
+const ALL_PATIENTS = [
+  {id:'P001',name:'Aditya Kumar',age:32,gender:'Male',blood:'B+'},
+  {id:'P002',name:'Meera Sharma',age:45,gender:'Female',blood:'O+'},
+  {id:'P003',name:'Ravi Patel',age:58,gender:'Male',blood:'A+'},
+  {id:'P004',name:'Sunita Joshi',age:28,gender:'Female',blood:'AB-'},
+  {id:'P005',name:'Kiran Das',age:67,gender:'Male',blood:'B-'},
+  {id:'P006',name:'Priya Nair',age:39,gender:'Female',blood:'O-'},
+  {id:'P007',name:'Anand Verma',age:52,gender:'Male',blood:'A-'},
+  {id:'P008',name:'Lakshmi Iyer',age:63,gender:'Female',blood:'AB+'},
+  {id:'P009',name:'Vijay Singh',age:44,gender:'Male',blood:'A+'},
+  {id:'P010',name:'Deepa Menon',age:36,gender:'Female',blood:'O+'},
+  {id:'P011',name:'Rahul Gupta',age:29,gender:'Male',blood:'B+'},
+  {id:'P012',name:'Anjali Reddy',age:51,gender:'Female',blood:'AB+'},
+];
+const PATIENT_STATUS = ['Stable','Under Treatment','Critical','Recovered','Monitoring'];
+const DIAGNOSES_LIST = ['Influenza','Hypertension','COVID-19','Diabetes','Asthma','Heart Disease','Anemia','Kidney Disease'];
+const VISITS = ['Apr 10','Apr 12','Apr 14','Apr 15','Apr 16','Mar 28','Apr 02'];
+const AV_COLORS = ['#1a56db','#10b981','#ef4444','#f59e0b','#0ea5e9','#7c3aed','#be185d','#047857'];
+
+function renderPatients(patients) {
+  document.getElementById('patient-tbody').innerHTML = patients.map((p, i) => {
+    const initials = p.name.split(' ').map(n => n[0]).join('').slice(0, 2);
+    const color = AV_COLORS[i % AV_COLORS.length];
+    const status = PATIENT_STATUS[i % PATIENT_STATUS.length];
+    const diag = DIAGNOSES_LIST[i % DIAGNOSES_LIST.length];
+    const visit = VISITS[i % VISITS.length];
+    const sc = status==='Critical'?'badge-danger':status==='Stable'||status==='Recovered'?'badge-success':status==='Under Treatment'?'badge-warning':'badge-info';
+    return `<tr><td><div class="td-avatar"><div class="td-av" style="background:${color}">${initials}</div><div><div style="font-weight:500">${p.name}</div><div style="font-size:11.5px;color:var(--text3)">${p.id}</div></div></div></td><td>${p.age}</td><td>${p.gender}</td><td><span style="font-weight:600;color:var(--danger)">${p.blood}</span></td><td>${diag}</td><td><span class="card-badge ${sc}">${status}</span></td><td style="color:var(--text3)">${visit} 2025</td></tr>`;
+  }).join('');
+}
+
+function filterPatients(q) {
+  renderPatients(ALL_PATIENTS.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || p.id.toLowerCase().includes(q.toLowerCase())));
+}
+
+// ══════════════════════════════════════════════════════════════
+// DOCTORS
+// ══════════════════════════════════════════════════════════════
+const DOCTORS = [
+  {name:'Dr. Alexandra Reyes',spec:'Cardiology',patients:284,rating:'4.9',exp:'12 yrs',color:'#1a56db'},
+  {name:'Dr. Suresh Mehta',spec:'Neurology',patients:196,rating:'4.8',exp:'15 yrs',color:'#7c3aed'},
+  {name:'Dr. Priti Sharma',spec:'Pulmonology',patients:223,rating:'4.7',exp:'9 yrs',color:'#10b981'},
+  {name:'Dr. Rahul Nayak',spec:'Endocrinology',patients:142,rating:'4.6',exp:'8 yrs',color:'#f59e0b'},
+  {name:'Dr. Kavya Iyer',spec:'Nephrology',patients:167,rating:'4.8',exp:'11 yrs',color:'#ef4444'},
+  {name:'Dr. Arjun Das',spec:'General Medicine',patients:312,rating:'4.9',exp:'18 yrs',color:'#0ea5e9'},
+];
+
+function renderDoctors() {
+  document.getElementById('doctors-grid').innerHTML = DOCTORS.map(d => {
+    const initials = d.name.replace('Dr. ', '').split(' ').map(n => n[0]).join('').slice(0, 2);
+    return `<div class="doctor-card"><div class="doctor-av" style="background:${d.color}">${initials}</div><div class="doctor-name">${d.name}</div><div class="doctor-spec">${d.spec}</div><div class="doctor-stats"><div><div class="doctor-stat-val">${d.patients}</div><div class="doctor-stat-label">Patients</div></div><div><div class="doctor-stat-val">${d.rating}★</div><div class="doctor-stat-label">Rating</div></div><div><div class="doctor-stat-val">${d.exp}</div><div class="doctor-stat-label">Experience</div></div></div><button class="doctor-btn" onclick="showToast('Appointment with ${d.name} requested!')">Book Appointment</button></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// DASHBOARD AI CHECKUP
+// ══════════════════════════════════════════════════════════════
+function runCheckup() {
+  const btn = document.getElementById('checkup-btn');
+  btn.innerHTML = '<div class="spinner"></div> Running AI Analysis...';
+  btn.disabled = true;
+  const patient = {symptoms:['fever','cough','fatigue','bodyAches'],vitals:{hr:89,bpSys:128,bpDia:84,spo2:97,temp:99.1,age:32,duration:'short'}};
+  setTimeout(() => {
+    const results = diagnoseEngine(patient.symptoms, patient.vitals);
+    const severity = getSeverity(patient.vitals);
+    const top = results[0];
+    const kb = DISEASE_KB[top.disease] || {};
+    // Update dashboard panel
+    document.getElementById('diag-disease').textContent = top.disease;
+    document.getElementById('diag-conf-text').textContent = top.confidence + '%';
+    document.getElementById('diag-conf-label').textContent = top.confidence + '%';
+    document.getElementById('diag-conf-bar').style.width = top.confidence + '%';
+    ['mild','moderate','severe','emergency'].forEach(s => {
+      const el = document.getElementById('sev-' + s);
+      el.className = 'severity-pill ' + (s === severity ? s : 'inactive');
+    });
+    const lines = buildReasoningLines(patient.symptoms, patient.vitals, top.disease);
+    document.getElementById('reasoning-list').innerHTML = lines.map(l => `<li class="reasoning-item"><div class="reasoning-dot"></div>${l}</li>`).join('');
+    document.getElementById('meds-list').innerHTML = (kb.medications || []).map(m => `<div class="med-item"><div><div class="med-name">${m.name}</div><div class="med-purpose">${m.purpose}</div></div><span class="med-tag ${m.tag}">${m.tag === 'rx' ? 'Rx' : 'OTC'}</span></div>`).join('');
+    document.getElementById('care-list').innerHTML = (kb.care || []).map(c => `<div class="care-item"><div class="care-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>${c}</div>`).join('');
+    const emBox = document.getElementById('emergency-box');
+    if (severity === 'emergency' || severity === 'severe') { emBox.style.display = 'flex'; } else { emBox.style.display = 'none'; }
+    document.getElementById('alt-diseases').innerHTML = results.slice(1,3).map((r,i) => `<div class="alt-item"><div class="alt-rank">${i+2}</div><div class="alt-name">${r.disease}</div><div class="alt-bar-outer"><div class="alt-bar-inner" style="width:${r.confidence}%"></div></div><div class="alt-pct">${r.confidence}%</div></div>`).join('');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Checkup Complete';
+    btn.disabled = false;
+    showToast('AI checkup complete! Diagnosis updated.');
+    setTimeout(() => { btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg> Start AI Checkup'; }, 3000);
+  }, 2200);
+}
+
+// ══════════════════════════════════════════════════════════════
+// LIVE VITALS
+// ══════════════════════════════════════════════════════════════
+function startLiveVitals() {
+  let base = {hr:89, spo2:97, temp:99.1};
+  setInterval(() => {
+    base.hr = Math.max(60, Math.min(120, base.hr + Math.round((Math.random() - 0.5) * 3)));
+    base.spo2 = Math.max(93, Math.min(100, base.spo2 + (Math.random() > .7 ? (Math.random() > .5 ? 1 : -1) : 0)));
+    base.temp = parseFloat((Math.max(98, Math.min(101.5, base.temp + (Math.random() - 0.5) * 0.15))).toFixed(1));
+    document.getElementById('v-hr').textContent = base.hr;
+    document.getElementById('v-spo2').textContent = base.spo2;
+    document.getElementById('v-temp').textContent = base.temp;
+    document.getElementById('dev-hr').textContent = base.hr;
+    document.getElementById('dev-spo2').textContent = base.spo2 + '%';
+    document.getElementById('dev-temp').textContent = base.temp + '°';
+    document.getElementById('dev-steps').textContent = (4821 + Math.floor(Math.random() * 20)).toLocaleString();
+  }, 3000);
+}
+
+// ══════════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+function initApp() {
+  const now = new Date();
+  document.getElementById('topbar-date').textContent = now.toLocaleDateString('en-IN', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  setTimeout(() => initTrendChart('hr'), 100);
+  setTimeout(drawECG, 200);
+  renderPatients(ALL_PATIENTS);
+  renderDoctors();
+  startLiveVitals();
+  initSymptomGrid();
+}
+</script>
+</body>
+</html>
